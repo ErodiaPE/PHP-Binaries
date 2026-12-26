@@ -139,6 +139,10 @@ jobs:
           trap "exit 1" ERR
           ./compile.sh -t linux64 -j 4 -g -P ${{ inputs.pm-version-major }} -c ./download_cache -D -z ${{ inputs.php-version-base }}
 
+      - name: Verify built extensions
+        run: |
+          ./bin/php7/bin/php -r 'foreach(["chunkutils2","chunklight","fastnoise","packetbatch","libdeflate","crypto","pmmpthread","leveldb"] as $ext){ if(!extension_loaded($ext)){ fwrite(STDERR, "Missing extension: $ext\n"); exit(1); } } echo "All extensions loaded OK\n";'
+
       - name: Create tarball
         run: |
           tar -czf ./PHP-${{ inputs.php-version-base }}-Linux-x86_64-PM${{ inputs.pm-version-major }}.tar.gz bin
@@ -204,6 +208,10 @@ jobs:
           set -ex
           trap "exit 1" ERR
           ./compile.sh -t ${{ matrix.target-name }} -j4 -g -P ${{ inputs.pm-version-major }} -c ./download_cache -D -z ${{ inputs.php-version-base }}
+
+      - name: Verify built extensions
+        run: |
+          ./bin/php7/bin/php -r 'foreach(["chunkutils2","chunklight","fastnoise","packetbatch","libdeflate","crypto","pmmpthread","leveldb"] as $ext){ if(!extension_loaded($ext)){ fwrite(STDERR, "Missing extension: $ext\n"); exit(1); } } echo "All extensions loaded OK\n";'
           
       - name: Create tarball
         run: |
@@ -256,6 +264,10 @@ jobs:
           PM_VERSION_MAJOR: ${{ inputs.pm-version-major }}
           PHP_VERSION_BASE: ${{ inputs.php-version-base }}
 
+      - name: Verify built extensions
+        run: |
+          .\bin\php\php.exe -r 'foreach(["chunkutils2","chunklight","fastnoise","packetbatch","libdeflate","crypto","pmmpthread","leveldb"] as $ext){ if(!extension_loaded($ext)){ fwrite(STDERR, "Missing extension: $ext\n"); exit(1); } } echo "All extensions loaded OK\n";'
+
       - name: Prepare artifacts
         run: |
           mkdir temp
@@ -271,7 +283,7 @@ jobs:
           path: |
             *PHP-${{ inputs.php-version-base }}-Windows-x64-PM${{ inputs.pm-version-major }}*.zip
             compile.log
-            windows-compile-vs.bat
+            windows-compile-vs.ps1
           if-no-files-found: error
 
 
@@ -279,7 +291,7 @@ jobs:
     name: Publish binaries
     needs: [linux, macos, windows, android]
     runs-on: ubuntu-22.04
-    if: ${{ github.ref_name == 'stable' && github.ref_type == 'branch' && !contains(github.event.head_commit.message, '[no release]') }}
+    if: ${{ github.ref_name == 'main' && github.ref_type == 'branch' && !contains(github.event.head_commit.message, '[no release]') }}
     concurrency: release-${{ inputs.php-version-base }}-pm${{ inputs.pm-version-major }}
 
     permissions:

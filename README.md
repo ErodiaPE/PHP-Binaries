@@ -1,14 +1,14 @@
-# PHP binaries & PHP build scripts for PocketMine-MP
-[![Build status](https://github.com/axolotl-pm/PHP-Binaries/actions/workflows/main.yml/badge.svg)](https://github.com/axolotl-pm/PHP-Binaries/actions/workflows/main.yml)
+# ErodiaPE PHP binaries & PHP build scripts for PocketMine-MP
+[![Build status](https://github.com/ErodiaPE/PHP-Binaries/actions/workflows/main.yml/badge.svg)](https://github.com/ErodiaPE/PHP-Binaries/actions/workflows/main.yml)
 
 ## Prebuilt binaries
 ### Actively updated "latest" URLs
-- [PM5 default](https://github.com/axolotl-pm/PHP-Binaries/releases/tag/pm5-latest)
-- [PM5 PHP 8.2](https://github.com/axolotl-pm/PHP-Binaries/releases/tag/pm5-php-8.2-latest) (Deprecated)
-- [PM5 PHP 8.3](https://github.com/axolotl-pm/PHP-Binaries/releases/tag/pm5-php-8.3-latest) (Deprecated)
-- [PM5 PHP 8.4](https://github.com/axolotl-pm/PHP-Binaries/releases/tag/pm5-php-8.4-latest) (default for PM 5.0+)
-- [PM5 PHP 8.5](https://github.com/axolotl-pm/PHP-Binaries/releases/tag/pm5-php-8.5-latest)
-- [PM5 PHP 8.6](https://github.com/axolotl-pm/PHP-Binaries/releases/tag/pm5-php-8.6-latest) (Experimental!)
+- [PM5 default](https://github.com/ErodiaPE/PHP-Binaries/releases/tag/pm5-latest)
+- [PM5 PHP 8.2](https://github.com/ErodiaPE/PHP-Binaries/releases/tag/pm5-php-8.2-latest) (Deprecated)
+- [PM5 PHP 8.3](https://github.com/ErodiaPE/PHP-Binaries/releases/tag/pm5-php-8.3-latest) (Deprecated)
+- [PM5 PHP 8.4](https://github.com/ErodiaPE/PHP-Binaries/releases/tag/pm5-php-8.4-latest) (default for PM 5.0+)
+- [PM5 PHP 8.5](https://github.com/ErodiaPE/PHP-Binaries/releases/tag/pm5-php-8.5-latest)
+- [PM5 PHP 8.6](https://github.com/ErodiaPE/PHP-Binaries/releases/tag/pm5-php-8.6-latest) (Experimental!)
 
 ### Legacy binaries, no longer updated
 - [PM4 PHP 8.0](https://github.com/axolotl-pm/PHP-Binaries/releases/tag/pm4-php-8.0-latest) (default for PM 4.0+)
@@ -86,7 +86,7 @@ This script doesn't accept parameters, but the following environment variables a
 
 | Link to package | Needed for | Notes |
 |:----------------|:-----------|:------|
-| [zlib](https://github.com/madler/zlib/tags) | Compression | |
+| [zlib-ng](https://github.com/zlib-ng/zlib-ng/tags) | SIMD-accelerated drop-in zlib (`--zlib-compat`) for LevelDB & compression | |
 | [gmp](https://gmplib.org/) | Big integer math for Bedrock packet encryption | Hosted at [DependencyMirror](https://github.com/pmmp/DependencyMirror/releases) to avoid service outages |
 | [curl](https://github.com/curl/curl/releases) | Web requests | |
 | [libyaml](https://github.com/yaml/libyaml/releases) | Parsing YAML config files | |
@@ -108,7 +108,10 @@ This script doesn't accept parameters, but the following environment variables a
 | [pmmpthread](https://github.com/axolotl-pm/ext-pmmpthread/releases) | PHP threading | |
 | [yaml](https://github.com/php/pecl-file_formats-yaml/tags) | YAML config parsing | Yes, the mix of - and _ is intentional. Don't ask me. |
 | [leveldb](https://github.com/axolotl-pm/php-leveldb/commits/pmmp-mojang-compatible/) | Bedrock world support | Custom version to provide `LEVELDB_ZLIB_RAW_COMPRESSION` support |
-| [chunkutils2](https://github.com/axolotl-pm/ext-chunkutils2/releases) | `PalettedBlockArray` and other low-level stuff | |
+| [chunkutils2](https://github.com/ErodiaPE/ext-chunkutils2) | `PalettedBlockArray` and `LightArray` (with palette compaction optimization & bounds fixes) | |
+| [chunklight](https://github.com/ErodiaPE/ext-chunklight) | Native C++ block & sky light calculation and live propagation | |
+| [fastnoise](https://github.com/ErodiaPE/ext-fastnoise) | Native C++ deterministic 3D simplex noise | |
+| [packetbatch](https://github.com/ErodiaPE/ext-packetbatch) | Native C++ multi-threaded packet framing, compression, and AES-256-CTR encryption | |
 | [xdebug](https://github.com/xdebug/xdebug/releases) | Debugging | Not needed for production |
 | [igbinary](https://github.com/igbinary/igbinary/releases) | Faster serialization, mostly for moving stuff between threads | Non-essential, could be ditched if necessary |
 | [crypto](https://github.com/bukka/php-crypto/tags) | Bedrock packet encryption | |

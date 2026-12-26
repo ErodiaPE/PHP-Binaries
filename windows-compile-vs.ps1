@@ -14,12 +14,15 @@ $ARCH="x64"
 $LIBYAML_VER="0.2.5"
 $PTHREAD_W32_VER="3.0.0"
 $LEVELDB_MCPE_VER="1c7564468b41610da4f498430e795ca4de0931ff" #release not tagged
-$LIBDEFLATE_VER="96836d7d9d10e3e0d53e6edb54eb908514e336c4" #1.24 - see above note about "v" prefixes
+$LIBDEFLATE_VER="c8c56a20f8f621e6a966b716b31f1dedab6a41e3" #1.25 - see above note about "v" prefixes
 $LIBDATACHANNEL_VER="443f6934d9007eb7076ab7825ba330f355fcbead" #v0.24.5 - see above note about "v" prefixes
 
 $PHP_PMMPTHREAD_VER="6.3.1"
 $PHP_YAML_VER="a7a3b8680b8fbf0895fd63371a0ffc1305b1a5b8"
-$PHP_CHUNKUTILS2_VER="0.3.6"
+$PHP_CHUNKUTILS2_VER="13802757fc111410b4470c50fd6d478aeb228ed6"
+$PHP_CHUNKLIGHT_VER="123a208b4f0df24349a6d063be108e1b55c50276"
+$PHP_FASTNOISE_VER="a84287bbbf9fd2e6cc189befe4993b93a41cc846"
+$PHP_PACKETBATCH_VER="92e15b0be69da5092aa8f523d51a896ec1f51924"
 $PHP_IGBINARY_VER="3.2.16"
 $PHP_LEVELDB_VER="0.3.1"
 $PHP_CRYPTO_VER="c4ae4bd3aece7f1cceee72199d98d1011595e62e" #release not tagged
@@ -523,7 +526,10 @@ function download-php-extensions {
     Push-Location "$SOURCES_PATH\ext" >> $log_file 2>&1
     get-github-extension "pmmpthread" $PHP_PMMPTHREAD_VER "axolotl-pm" "ext-pmmpthread"
     get-github-extension "yaml"                  $PHP_YAML_VER                  "php"      "pecl-file_formats-yaml"
-    get-github-extension "chunkutils2"           $PHP_CHUNKUTILS2_VER           "axolotl-pm" "ext-chunkutils2"
+    get-github-extension "chunkutils2"           $PHP_CHUNKUTILS2_VER           "ErodiaPE"   "ext-chunkutils2"
+    get-github-extension "chunklight"            $PHP_CHUNKLIGHT_VER            "ErodiaPE"   "ext-chunklight"
+    get-github-extension "fastnoise"             $PHP_FASTNOISE_VER             "ErodiaPE"   "ext-fastnoise"
+    get-github-extension "packetbatch"           $PHP_PACKETBATCH_VER           "ErodiaPE"   "ext-packetbatch"
     get-github-extension "igbinary"              $PHP_IGBINARY_VER              "igbinary" "igbinary"
     get-github-extension "leveldb"               $PHP_LEVELDB_VER               "axolotl-pm" "php-leveldb"
     get-github-extension "recursionguard"        $PHP_RECURSIONGUARD_VER        "axolotl-pm" "ext-recursionguard"
@@ -594,6 +600,9 @@ sdk-command "configure^`
     --enable-bcmath^`
     --enable-calendar^`
     --enable-chunkutils2=shared^`
+    --enable-chunklight=shared^`
+    --enable-fastnoise=shared^`
+    --enable-packetbatch=shared^`
     --enable-com-dotnet^`
     --enable-ctype^`
     --enable-encoding=shared^`
@@ -683,6 +692,9 @@ append-file-utf8 "extension_dir=ext" $php_ini
 append-file-utf8 "extension=php_pmmpthread.dll" $php_ini
 append-file-utf8 "extension=php_openssl.dll" $php_ini
 append-file-utf8 "extension=php_chunkutils2.dll" $php_ini
+append-file-utf8 "extension=php_chunklight.dll" $php_ini
+append-file-utf8 "extension=php_fastnoise.dll" $php_ini
+append-file-utf8 "extension=php_packetbatch.dll" $php_ini
 append-file-utf8 "extension=php_igbinary.dll" $php_ini
 append-file-utf8 "extension=php_leveldb.dll" $php_ini
 append-file-utf8 "extension=php_crypto.dll" $php_ini

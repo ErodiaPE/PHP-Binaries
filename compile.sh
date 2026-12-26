@@ -7,7 +7,7 @@ PHP_VERSIONS=("8.1.34@1d7dec178a094e6e75b229ce22754045f8c6070a" "8.2.37" "8.3.38
 #### Use commit hashes to avoid this.
 
 
-ZLIB_VERSION="1.3.1"
+ZLIB_NG_VERSION="12731092979c6d07f42da27da673a9f6c7b13586" #2.3.3 - see above note about "v" prefixes
 GMP_VERSION="6.3.0"
 
 ### Think twice before updating the minor/major versions of curl.
@@ -29,7 +29,10 @@ LIBDATACHANNEL_VERSION="443f6934d9007eb7076ab7825ba330f355fcbead" #v0.24.5 - see
 EXT_PMMPTHREAD_VERSION="6.3.1"
 EXT_YAML_VERSION="a7a3b8680b8fbf0895fd63371a0ffc1305b1a5b8"
 EXT_LEVELDB_VERSION="0.3.1"
-EXT_CHUNKUTILS2_VERSION="0.3.6"
+EXT_CHUNKUTILS2_VERSION="13802757fc111410b4470c50fd6d478aeb228ed6"
+EXT_CHUNKLIGHT_VERSION="123a208b4f0df24349a6d063be108e1b55c50276"
+EXT_FASTNOISE_VERSION="a84287bbbf9fd2e6cc189befe4993b93a41cc846"
+EXT_PACKETBATCH_VERSION="92e15b0be69da5092aa8f523d51a896ec1f51924"
 EXT_XDEBUG_VERSION="3.5.0"
 EXT_IGBINARY_VERSION="3.2.16"
 EXT_CRYPTO_VERSION="c4ae4bd3aece7f1cceee72199d98d1011595e62e" #release not tagged
@@ -420,6 +423,7 @@ if [ "$IS_CROSSCOMPILE" == "yes" ]; then
 		LDFLAGS="-static -static-libgcc -Wl,-static"
 		DO_STATIC="yes"
 		OPENSSL_TARGET="linux-aarch64"
+		CMAKE_GLOBAL_EXTRA_FLAGS="-DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64"
 		export ac_cv_func_fnmatch_works=yes #musl should be OK
 
 		write_out "INFO" "Cross-compiling for Android ARMv8 (aarch64)"
@@ -615,22 +619,30 @@ write_done
 
 function build_zlib {
 	if [ "$DO_STATIC" == "yes" ]; then
-		local EXTRA_FLAGS="--static"
+		local EXTRA_FLAGS="-DBUILD_SHARED_LIBS=OFF"
 	else
-		local EXTRA_FLAGS="--shared"
+		local EXTRA_FLAGS="-DBUILD_SHARED_LIBS=ON"
 	fi
 
-	write_library zlib "$ZLIB_VERSION"
-	local zlib_dir="./zlib-$ZLIB_VERSION"
+	write_library zlib-ng "$ZLIB_NG_VERSION"
+	local zlib_dir="./zlib-ng-$ZLIB_NG_VERSION"
 
 	if cant_use_cache "$zlib_dir"; then
 		rm -rf "$zlib_dir"
 		write_download
-		download_github_src "madler/zlib" "v$ZLIB_VERSION" "zlib" | tar -zx >> "$DIR/install.log" 2>&1
+		download_github_src "zlib-ng/zlib-ng" "$ZLIB_NG_VERSION" "zlib-ng" | tar -zx >> "$DIR/install.log" 2>&1
 		write_configure
 		cd "$zlib_dir"
-		RANLIB=$RANLIB ./configure --prefix="$INSTALL_DIR" \
-		$EXTRA_FLAGS >> "$DIR/install.log" 2>&1
+		cmake . \
+			-DCMAKE_INSTALL_PREFIX="$INSTALL_DIR" \
+			-DCMAKE_PREFIX_PATH="$INSTALL_DIR" \
+			-DCMAKE_INSTALL_LIBDIR=lib \
+			-DCMAKE_BUILD_TYPE=Release \
+			-DZLIB_COMPAT=ON \
+			-DZLIB_ENABLE_TESTS=OFF \
+			-DWITH_GTEST=OFF \
+			$CMAKE_GLOBAL_EXTRA_FLAGS \
+			$EXTRA_FLAGS >> "$DIR/install.log" 2>&1
 		write_compile
 		make -j $THREADS >> "$DIR/install.log" 2>&1 && mark_cache
 	else
@@ -696,6 +708,12 @@ function build_openssl {
 	else
 		local EXTRA_FLAGS="shared"
 	fi
+	# Enable hardware AES-NI / SHA-NI / ARMv8 crypto ASM on native builds; keep no-asm for cross-compile safety.
+	if [ "$IS_CROSSCOMPILE" == "yes" ]; then
+		local ASM_FLAGS="no-asm"
+	else
+		local ASM_FLAGS=""
+	fi
 
 	write_library openssl "$OPENSSL_VERSION"
 	local openssl_dir="./openssl-openssl-$OPENSSL_VERSION"
@@ -711,7 +729,7 @@ function build_openssl {
 		--prefix="$INSTALL_DIR" \
 		--openssldir="$INSTALL_DIR" \
 		--libdir="$INSTALL_DIR/lib" \
-		no-asm \
+		$ASM_FLAGS \
 		no-hw \
 		no-engine \
 		$EXTRA_FLAGS >> "$DIR/install.log" 2>&1
@@ -1075,6 +1093,7 @@ function build_libdeflate {
 			-DCMAKE_INSTALL_PREFIX="$INSTALL_DIR" \
 			-DCMAKE_PREFIX_PATH="$INSTALL_DIR" \
 			-DCMAKE_INSTALL_LIBDIR=lib \
+			-DCMAKE_BUILD_TYPE=Release \
 			$CMAKE_GLOBAL_EXTRA_FLAGS \
 			-DLIBDEFLATE_BUILD_GZIP=OFF \
 			$CMAKE_LIBDEFLATE_EXTRA_FLAGS >> "$DIR/install.log" 2>&1
@@ -1208,7 +1227,13 @@ write_done
 
 get_github_extension "leveldb" "$EXT_LEVELDB_VERSION" "axolotl-pm" "php-leveldb"
 
-get_github_extension "chunkutils2" "$EXT_CHUNKUTILS2_VERSION" "axolotl-pm" "ext-chunkutils2"
+get_github_extension "chunkutils2" "$EXT_CHUNKUTILS2_VERSION" "ErodiaPE" "ext-chunkutils2"
+
+get_github_extension "chunklight" "$EXT_CHUNKLIGHT_VERSION" "ErodiaPE" "ext-chunklight"
+
+get_github_extension "fastnoise" "$EXT_FASTNOISE_VERSION" "ErodiaPE" "ext-fastnoise"
+
+get_github_extension "packetbatch" "$EXT_PACKETBATCH_VERSION" "ErodiaPE" "ext-packetbatch"
 
 get_github_extension "libdeflate" "$EXT_LIBDEFLATE_VERSION" "axolotl-pm" "ext-libdeflate"
 
@@ -1337,7 +1362,6 @@ RANLIB=$RANLIB CFLAGS="-std=gnu17 $CFLAGS $FLAGS_LTO" CXXFLAGS="$CXXFLAGS $FLAGS
 --exec-prefix="$INSTALL_DIR" \
 --with-curl \
 --with-zlib \
---with-zlib \
 --with-gmp \
 --with-yaml \
 --with-openssl \
@@ -1349,6 +1373,9 @@ $HAS_GD \
 --without-readline \
 $HAS_DEBUG \
 --enable-chunkutils2 \
+--enable-chunklight \
+--enable-fastnoise \
+--enable-packetbatch \
 --enable-morton \
 --enable-mbstring \
 --disable-mbregex \
