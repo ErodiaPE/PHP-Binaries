@@ -16,8 +16,8 @@ foreach(["chunklight_calculate", "chunklight_propagate", "fastnoise_simplex3d", 
 if(!class_exists(PacketBatchEncryptor::class, false) || !class_exists(PacketBatchDecryptor::class, false) || !class_exists(pmmp\encoding\ByteBufferWriter::class, false)){
 	throw new RuntimeException("Missing packet encryption or encoding classes");
 }
-if(!defined("LEVELDB_HAS_ASYNC_WRITE") || !method_exists(LevelDB::class, "writeAsync") || !method_exists(LevelDB::class, "flushAsync")){
-	throw new RuntimeException("Missing LevelDB async write support");
+if(!defined("LEVELDB_HAS_ASYNC_WRITE") || !method_exists(LevelDB::class, "writeAsync") || !method_exists(LevelDB::class, "flushAsync") || !method_exists(LevelDB::class, "prefetchAsync")){
+	throw new RuntimeException("Missing LevelDB async support");
 }
 $payload = packetbatch_encode([["a", "bc"]], [], 6, 0)[0];
 if($payload[0] !== "\x00" || gzinflate(substr($payload, 1)) !== "\x01a\x02bc"){
