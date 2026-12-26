@@ -146,7 +146,7 @@ jobs:
 
       - name: Verify built extensions
         run: |
-          ./bin/php7/bin/php -r 'foreach(["chunkutils2","chunklight","fastnoise","packetbatch","libdeflate","crypto","pmmpthread","leveldb"] as $ext){ if(!extension_loaded($ext)){ fwrite(STDERR, "Missing extension: $ext\n"); exit(1); } } echo "All extensions loaded OK\n";'
+          ./bin/php7/bin/php tests/verify-extensions.php
 
       - name: Create tarball
         run: |
@@ -217,7 +217,7 @@ jobs:
 
       - name: Verify built extensions
         run: |
-          ./bin/php7/bin/php -r 'foreach(["chunkutils2","chunklight","fastnoise","packetbatch","libdeflate","crypto","pmmpthread","leveldb"] as $ext){ if(!extension_loaded($ext)){ fwrite(STDERR, "Missing extension: $ext\n"); exit(1); } } echo "All extensions loaded OK\n";'
+          ./bin/php7/bin/php tests/verify-extensions.php
           
       - name: Create tarball
         run: |
@@ -273,7 +273,7 @@ jobs:
 
       - name: Verify built extensions
         run: |
-          .\bin\php\php.exe -r 'foreach(["chunkutils2","chunklight","fastnoise","packetbatch","libdeflate","crypto","pmmpthread","leveldb"] as $ext){ if(!extension_loaded($ext)){ fwrite(STDERR, "Missing extension: $ext\n"); exit(1); } } echo "All extensions loaded OK\n";'
+          .\bin\php\php.exe tests/verify-extensions.php
 
       - name: Prepare artifacts
         run: |
