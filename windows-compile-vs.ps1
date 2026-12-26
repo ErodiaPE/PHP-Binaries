@@ -361,6 +361,12 @@ function download-php-deps {
     write-library "PHP prebuilt deps" "$PHP_VERSION_BASE/$VC_VER"
     write-download
     sdk-command "phpsdk_deps -u -t $VC_VER -b $PHP_VERSION_BASE -a $ARCH -d $DEPS_DIR || exit 1"
+    if ($VC_VER -eq "vs18") {
+        #the stable sqlite3 and libiconv packages are /GL builds from different MSVC minors, which can't be linked together (C1047)
+        #shortcut: pinned sqlite3 package, remove once the stable vs18 deps series ships sqlite3 >= 3.55.0
+        $file = download-file "https://downloads.php.net/~windows/php-sdk/deps/vs18/x64/sqlite3-3.55.0-vs18-x64.zip" "deps"
+        Expand-Archive -Force -Path $file -DestinationPath $DEPS_DIR >> $log_file 2>&1
+    }
     write-done
 }
 
