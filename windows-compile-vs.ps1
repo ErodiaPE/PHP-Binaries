@@ -22,9 +22,10 @@ $PHP_YAML_VER="a7a3b8680b8fbf0895fd63371a0ffc1305b1a5b8"
 $PHP_CHUNKUTILS2_VER="0.3.7"
 $PHP_CHUNKLIGHT_VER="0.1.0"
 $PHP_FASTNOISE_VER="0.1.0"
-$PHP_PACKETBATCH_VER="0.2.0"
+$PHP_PACKETBATCH_VER="0.3.0"
+$PHP_NBT_VER="0.1.0"
 $PHP_IGBINARY_VER="3.2.16"
-$PHP_LEVELDB_VER="0.3.1"
+$PHP_LEVELDB_VER="0.4.0"
 $PHP_CRYPTO_VER="c4ae4bd3aece7f1cceee72199d98d1011595e62e" #release not tagged
 $PHP_RECURSIONGUARD_VER="0.1.1"
 $PHP_MORTON_VER="0.1.3"
@@ -536,8 +537,9 @@ function download-php-extensions {
     get-github-extension "chunklight"            $PHP_CHUNKLIGHT_VER            "ErodiaPE"   "ext-chunklight"
     get-github-extension "fastnoise"             $PHP_FASTNOISE_VER             "ErodiaPE"   "ext-fastnoise"
     get-github-extension "packetbatch"           $PHP_PACKETBATCH_VER           "ErodiaPE"   "ext-packetbatch"
+    get-github-extension "nbt"                   $PHP_NBT_VER                   "ErodiaPE"   "ext-nbt"
     get-github-extension "igbinary"              $PHP_IGBINARY_VER              "igbinary" "igbinary"
-    get-github-extension "leveldb"               $PHP_LEVELDB_VER               "axolotl-pm" "php-leveldb"
+    get-github-extension "leveldb"               $PHP_LEVELDB_VER               "ErodiaPE"   "php-leveldb"
     get-github-extension "recursionguard"        $PHP_RECURSIONGUARD_VER        "axolotl-pm" "ext-recursionguard"
     get-github-extension "morton"                $PHP_MORTON_VER                "axolotl-pm" "ext-morton"
     get-github-extension "libdeflate"            $PHP_LIBDEFLATE_VER            "axolotl-pm" "ext-libdeflate"
@@ -609,6 +611,7 @@ sdk-command "configure^`
     --enable-chunklight=shared^`
     --enable-fastnoise=shared^`
     --enable-packetbatch=shared^`
+    --enable-nbt=shared^`
     --enable-com-dotnet^`
     --enable-ctype^`
     --enable-encoding=shared^`
@@ -701,6 +704,7 @@ append-file-utf8 "extension=php_chunkutils2.dll" $php_ini
 append-file-utf8 "extension=php_chunklight.dll" $php_ini
 append-file-utf8 "extension=php_fastnoise.dll" $php_ini
 append-file-utf8 "extension=php_packetbatch.dll" $php_ini
+append-file-utf8 "extension=php_nbt.dll" $php_ini
 append-file-utf8 "extension=php_igbinary.dll" $php_ini
 append-file-utf8 "extension=php_leveldb.dll" $php_ini
 append-file-utf8 "extension=php_crypto.dll" $php_ini

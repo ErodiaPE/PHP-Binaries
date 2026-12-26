@@ -25,7 +25,7 @@ Bash script used to compile PHP on MacOS and Linux platforms. Make sure you have
 
 Prebuilt releases are compiled with generic `-march=x86-64 -mtune=skylake` so they run on any 64-bit CPU. `libdeflate`, `zlib-ng`, and `OpenSSL` already use runtime CPUID dispatch (AVX2 / AES-NI / SHA-NI / NEON), so prebuilt binaries get most of the native library wins.
 
-Compiling **directly on your target Linux server without `-t`** enables `-march=native -mtune=native`, which additionally optimizes the PHP Zend VM, LevelDB (hardware SSE4.2 CRC32C), and our C++ extensions (`chunkutils2`, `chunklight`, `packetbatch`, `morton`, `encoding`) for your exact CPU (typically +5–15% CPU gain with zero stability risk; `fastnoise` keeps `-ffp-contract=off` so chunk generation stays bit-identical):
+Compiling **directly on your target Linux server without `-t`** enables `-march=native -mtune=native`, which additionally optimizes the PHP Zend VM, LevelDB (hardware SSE4.2 CRC32C + linearizable async writes), and our C++ extensions (`chunkutils2`, `chunklight`, `packetbatch`, `nbt`, `morton`, `encoding`) for your exact CPU (typically +5–15% CPU gain with zero stability risk; `fastnoise` keeps `-ffp-contract=off` so chunk generation stays bit-identical):
 
 ```bash
 # Recommended production build (PHP 8.4, native CPU flags, GD2, separated debug symbols)

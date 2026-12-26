@@ -28,11 +28,12 @@ LIBDATACHANNEL_VERSION="443f6934d9007eb7076ab7825ba330f355fcbead" #v0.24.5 - see
 
 EXT_PMMPTHREAD_VERSION="6.3.1"
 EXT_YAML_VERSION="a7a3b8680b8fbf0895fd63371a0ffc1305b1a5b8"
-EXT_LEVELDB_VERSION="0.3.1"
+EXT_LEVELDB_VERSION="0.4.0"
 EXT_CHUNKUTILS2_VERSION="0.3.7"
 EXT_CHUNKLIGHT_VERSION="0.1.0"
 EXT_FASTNOISE_VERSION="0.1.0"
-EXT_PACKETBATCH_VERSION="0.2.0"
+EXT_PACKETBATCH_VERSION="0.3.0"
+EXT_NBT_VERSION="0.1.0"
 EXT_XDEBUG_VERSION="3.5.0"
 EXT_IGBINARY_VERSION="3.2.16"
 EXT_CRYPTO_VERSION="c4ae4bd3aece7f1cceee72199d98d1011595e62e" #release not tagged
@@ -1226,7 +1227,7 @@ git submodule update --init --recursive >> "$DIR/install.log" 2>&1
 cd "$BUILD_DIR"
 write_done
 
-get_github_extension "leveldb" "$EXT_LEVELDB_VERSION" "axolotl-pm" "php-leveldb"
+get_github_extension "leveldb" "$EXT_LEVELDB_VERSION" "ErodiaPE" "php-leveldb"
 
 get_github_extension "chunkutils2" "$EXT_CHUNKUTILS2_VERSION" "ErodiaPE" "ext-chunkutils2"
 
@@ -1235,6 +1236,8 @@ get_github_extension "chunklight" "$EXT_CHUNKLIGHT_VERSION" "ErodiaPE" "ext-chun
 get_github_extension "fastnoise" "$EXT_FASTNOISE_VERSION" "ErodiaPE" "ext-fastnoise"
 
 get_github_extension "packetbatch" "$EXT_PACKETBATCH_VERSION" "ErodiaPE" "ext-packetbatch"
+
+get_github_extension "nbt" "$EXT_NBT_VERSION" "ErodiaPE" "ext-nbt"
 
 get_github_extension "libdeflate" "$EXT_LIBDEFLATE_VERSION" "axolotl-pm" "ext-libdeflate"
 
@@ -1377,6 +1380,7 @@ $HAS_DEBUG \
 --enable-chunklight \
 --enable-fastnoise \
 --enable-packetbatch \
+--enable-nbt \
 --enable-morton \
 --enable-mbstring \
 --disable-mbregex \
