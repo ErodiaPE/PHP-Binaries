@@ -134,11 +134,12 @@ This script doesn't accept parameters, but the following environment variables a
 | [PHP](https://www.php.net/releases/?json&version=8.2) | Everything | Replace 8.2 in the URL with your chosen version |
 | [pmmpthread](https://github.com/axolotl-pm/ext-pmmpthread/releases) | PHP threading | |
 | [yaml](https://github.com/php/pecl-file_formats-yaml/tags) | YAML config parsing | Yes, the mix of - and _ is intentional. Don't ask me. |
-| [leveldb](https://github.com/axolotl-pm/php-leveldb/commits/pmmp-mojang-compatible/) | Bedrock world support | Custom version to provide `LEVELDB_ZLIB_RAW_COMPRESSION` support |
+| [leveldb](https://github.com/ErodiaPE/php-leveldb/commits/pmmp-mojang-compatible/) | Bedrock world support | Custom fork with `LEVELDB_ZLIB_RAW_COMPRESSION` and linearizable FIFO `writeAsync()` / `flushAsync()` |
 | [chunkutils2](https://github.com/ErodiaPE/ext-chunkutils2) | `PalettedBlockArray` and `LightArray` (with palette compaction optimization & bounds fixes) | |
 | [chunklight](https://github.com/ErodiaPE/ext-chunklight) | Native C++ block & sky light calculation and live propagation | |
 | [fastnoise](https://github.com/ErodiaPE/ext-fastnoise) | Native C++ deterministic 3D simplex noise | |
-| [packetbatch](https://github.com/ErodiaPE/ext-packetbatch) | Native C++ multi-threaded packet framing, compression, and AES-256-CTR encryption | |
+| [packetbatch](https://github.com/ErodiaPE/ext-packetbatch) | Native C++ outbound & inbound packet framing, libdeflate compression/decompression, and AES-256-CTR encryption/decryption | |
+| [nbt](https://github.com/ErodiaPE/ext-nbt) | Native C++ NBT encoder & decoder (`LittleEndian`, `Network`, `BigEndian`) | |
 | [xdebug](https://github.com/xdebug/xdebug/releases) | Debugging | Not needed for production |
 | [igbinary](https://github.com/igbinary/igbinary/releases) | Faster serialization, mostly for moving stuff between threads | Non-essential, could be ditched if necessary |
 | [crypto](https://github.com/bukka/php-crypto/tags) | Bedrock packet encryption | |
