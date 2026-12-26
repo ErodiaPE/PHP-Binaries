@@ -479,7 +479,7 @@ else
 	elif [[ "$COMPILE_TARGET" != "" ]]; then
 		write_error "Please supply a proper platform [mac-arm64 mac-x86-64 linux linux64] to compile for"
 		exit 1
-	elif [ -z "$CFLAGS" ]; then
+	else
 		if [ `getconf LONG_BIT` == "64" ]; then
 			COMPILE_TARGET="linux64"
 			write_out "INFO" "Compiling for current machine using 64-bit"

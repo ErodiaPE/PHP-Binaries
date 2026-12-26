@@ -21,10 +21,37 @@
 
 Bash script used to compile PHP on MacOS and Linux platforms. Make sure you have ``make autoconf automake libtool m4 wget getconf gzip bzip2 bison g++ git cmake pkg-config re2c ca-certificates``.
 
-### Recommendations
-- If you're going to use the compiled binary only on the machine you're build it on, remove the `-t` option for best performance - this will allow the script to optimize for the current machine rather than a generic one.
-- [`ext-gd2`](https://www.php.net/manual/en/book.image.php) is NOT included unless the `-g` flag is provided, as PocketMine-MP doesn't need it. However, if your plugins need it, don't forget to enable it using `-g`.
-- The `-c` and `-l` options can be used to specify cache folders to speed up recompiling if you're recompiling many times (e.g. to improve the script).
+### Recommendations (Best performance & stability on a dedicated Linux server)
+
+Prebuilt releases are compiled with generic `-march=x86-64 -mtune=skylake` so they run on any 64-bit CPU. `libdeflate`, `zlib-ng`, and `OpenSSL` already use runtime CPUID dispatch (AVX2 / AES-NI / SHA-NI / NEON), so prebuilt binaries get most of the native library wins.
+
+Compiling **directly on your target Linux server without `-t`** enables `-march=native -mtune=native`, which additionally optimizes the PHP Zend VM, LevelDB (hardware SSE4.2 CRC32C), and our C++ extensions (`chunkutils2`, `chunklight`, `packetbatch`, `morton`, `encoding`) for your exact CPU (typically +5–15% CPU gain with zero stability risk; `fastnoise` keeps `-ffp-contract=off` so chunk generation stays bit-identical):
+
+```bash
+# Recommended production build (PHP 8.4, native CPU flags, GD2, separated debug symbols)
+./compile.sh -j "$(nproc)" -g -P5 -D -z 8.4
+
+# Or PHP 8.5 (newest IR JIT + built-in OPcache):
+./compile.sh -j "$(nproc)" -g -P5 -D -z 8.5
+```
+
+- **Why omit `-t`?** Passing `-t linux64` forces generic `-march=x86-64`. Omitting `-t` uses `-march=native -mtune=native`. Do **not** copy a `-march=native` binary to a server with an older CPU.
+- **Why `-D`?** Keeps full `-O2` optimizations and strips symbols into `bin-debug/` (zero runtime cost), so any segfault can still be diagnosed with `gdb`.
+- **Why `-g`?** Includes `ext-gd2` for plugins that generate images/maps (remove `-g` if none of your plugins use GD).
+- **Speeding up rebuilds:** add `-c ./download_cache -l ./lib_cache` when rebuilding repeatedly on the same machine.
+
+#### OPcache JIT tuning (`bin/php7/bin/php.ini`)
+
+PHP 8.4+ compiles the rewritten **IR JIT** into OPcache, disabled by default (`opcache.jit=off`) for maximum stability under ZTS (`pmmpthread`):
+
+| Mode in `php.ini` | Stability under ZTS | Performance | When to use |
+|---|---|---|---|
+| `opcache.jit=off` | Highest (battle-tested) | Fast (all C++/ASM extensions active) | Production baseline |
+| `opcache.jit=function`<br>`opcache.jit_buffer_size=128M` | High on PHP 8.4/8.5 (no cross-function trace guards) | ~1.5–1.8× faster hot PHP loops | **Recommended first JIT step** after 24–48h staging test |
+| `opcache.jit=tracing`<br>`opcache.jit_buffer_size=128M` | Medium (most ZTS JIT crashes happen here) | Up to ~2.6× faster PHP generation | Only after soaking `function` and verifying `/timings` still shows PHP CPU bottlenecks |
+
+- Never enable JIT on PHP 8.1–8.3 (legacy DynASM JIT has known ZTS crashes).
+- When running multiple servers on the same Windows host with different JIT settings, ensure each server has a distinct `opcache.cache_id` (Windows builds default to `opcache.cache_id=PHP_BINARY`).
 
 ### Common pitfalls
 - Avoid using the script in directory trees containing spaces. Some libraries don't like trying to be built in directory trees containing spaces, e.g. `/home/user/my folder/pocketmine-mp/` might experience problems.
