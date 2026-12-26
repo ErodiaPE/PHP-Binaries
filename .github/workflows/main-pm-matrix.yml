@@ -68,6 +68,11 @@ jobs:
         if: steps.compiler-cache.outputs.cache-hit != 'true'
         working-directory: musl-cross-make
         run: |
+          mkdir -p sources
+          if [ ! -f sources/musl-1.2.5.tar.gz ]; then
+            curl -fsSL --retry 3 https://musl.libc.org/releases/musl-1.2.5.tar.gz -o sources/musl-1.2.5.tar.gz || \
+            curl -fsSL --retry 3 https://distfiles.alpinelinux.org/distfiles/v3.20/musl-1.2.5.tar.gz -o sources/musl-1.2.5.tar.gz || true
+          fi
           echo "TARGET = aarch64-linux-musl" > config.mak
           make -j$(nproc)
           make install
@@ -176,6 +181,7 @@ jobs:
     name: MacOS ${{ matrix.artifact-name }}
     runs-on: ${{ matrix.image }}
     strategy:
+      fail-fast: false
       matrix:
         include:
           - target-name: mac-x86-64
@@ -245,6 +251,7 @@ jobs:
   windows:
     name: Windows
     runs-on: ${{ inputs.runner }}
+    continue-on-error: ${{ inputs.pm-preview }}
 
     steps:
       - uses: actions/checkout@v7
@@ -291,7 +298,7 @@ jobs:
     name: Publish binaries
     needs: [linux, macos, windows, android]
     runs-on: ubuntu-22.04
-    if: ${{ github.ref_name == 'main' && github.ref_type == 'branch' && !contains(github.event.head_commit.message, '[no release]') }}
+    if: ${{ !cancelled() && needs.linux.result == 'success' && (needs.windows.result == 'success' || inputs.pm-preview) && github.ref_name == 'main' && github.ref_type == 'branch' && !contains(github.event.head_commit.message, '[no release]') }}
     concurrency: release-${{ inputs.php-version-base }}-pm${{ inputs.pm-version-major }}
 
     permissions:
