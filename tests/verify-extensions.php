@@ -8,10 +8,13 @@ foreach(["chunkutils2", "chunklight", "fastnoise", "packetbatch", "nbt", "encodi
 	}
 	echo $name, " ", phpversion($name), PHP_EOL;
 }
-foreach(["chunklight_calculate", "chunklight_propagate", "fastnoise_simplex3d", "packetbatch_broadcast", "packetbatch_encode", "packetbatch_decode", "nbt_read", "nbt_write"] as $name){
+foreach(["chunklight_calculate", "chunklight_propagate", "fastnoise_simplex3d", "fastnoise_normal_terrain", "packetbatch_broadcast", "packetbatch_encode", "packetbatch_decode", "nbt_read", "nbt_write"] as $name){
 	if(!function_exists($name)){
 		throw new RuntimeException("Missing native function: " . $name);
 	}
+}
+if(version_compare((string) phpversion("packetbatch"), "0.3.2", "<")){
+	throw new RuntimeException("Expected packetbatch 0.3.2 or newer");
 }
 if(!class_exists(PacketBatchEncryptor::class, false) || !class_exists(PacketBatchDecryptor::class, false) || !class_exists(pmmp\encoding\ByteBufferWriter::class, false)){
 	throw new RuntimeException("Missing packet encryption or encoding classes");
