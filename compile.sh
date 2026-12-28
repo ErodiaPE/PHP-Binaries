@@ -31,8 +31,9 @@ EXT_YAML_VERSION="a7a3b8680b8fbf0895fd63371a0ffc1305b1a5b8"
 EXT_LEVELDB_VERSION="0.5.0"
 EXT_CHUNKUTILS2_VERSION="0.3.7"
 EXT_CHUNKLIGHT_VERSION="0.1.0"
-EXT_FASTNOISE_VERSION="de3af15f3967310d478061ffb2d4d50ef4032e89"
-EXT_PACKETBATCH_VERSION="5aa37a3f215daaa917763a3cd02f9118eecf8c57"
+EXT_FASTNOISE_VERSION="0.2.0"
+EXT_PACKETBATCH_VERSION="0.3.2"
+EXT_WORLDGEN_VERSION="0.1.5"
 EXT_NBT_VERSION="0.1.1"
 EXT_XDEBUG_VERSION="3.5.0"
 EXT_IGBINARY_VERSION="3.2.16"
@@ -278,7 +279,7 @@ function php_version_id {
 PREFERRED_PHP_VERSION_BASE=""
 case $PM_VERSION_MAJOR in
 	5)
-		PREFERRED_PHP_VERSION_BASE="8.2"
+		PREFERRED_PHP_VERSION_BASE="8.5"
 		;;
 	"")
 		write_error "Please specify PocketMine-MP major version target with -P (e.g. -P5)"
@@ -1553,6 +1554,23 @@ fi
 
 
 cd "$DIR"
+# Only glibc x86-64 ZTS builds have a matching shared module. Preserve its notices.
+if [[ "$COMPILE_TARGET" == linux* && "$DO_STATIC" == no && "$(uname -sm)" == "Linux x86_64" && "$PHP_VERSION_ID" -le 80500 ]]; then
+	case "$PHP_VERSION_BASE" in
+		8.1) worldgen_sha=fe9cf3169417b328511e52c3cd72a501ba95bc29e7ab9b5eed9f053f7368d6da ;;
+		8.2) worldgen_sha=d93c21e920b4c7abac9bc5dcaeeb8030361d605fc3640ca678f54162a2f3f2e3 ;;
+		8.3) worldgen_sha=b35aac2500732833521c4db7d2bc50d7fc8e93d2343ad97372624bcb43759b36 ;;
+		8.4) worldgen_sha=4b45c33a595c9039d44ce61f61c63815c746a21a00c716ed2b7f513794adbe21 ;;
+		8.5) worldgen_sha=4e5bb2a0fe99098392dc44bd016be41b3a63a0b3d87074acef4f34ba26555f03 ;;
+		*) write_error "Missing worldgen checksum for PHP $PHP_VERSION_BASE"; exit 1 ;;
+	esac
+	worldgen_zip="worldgen-Linux-x86_64-PHP-$PHP_VERSION_BASE-ZTS-$EXT_WORLDGEN_VERSION.zip"
+	download_file "https://github.com/ErodiaPE/ext-worldgen/releases/download/$EXT_WORLDGEN_VERSION/$worldgen_zip" worldgen > "$BUILD_DIR/$worldgen_zip"
+	echo "$worldgen_sha  $BUILD_DIR/$worldgen_zip" | sha256sum -c -
+	unzip -oq "$BUILD_DIR/$worldgen_zip" -d "$INSTALL_DIR/worldgen"
+	# glibc resolves $ORIGIN relative to the PHP executable, even after extraction elsewhere.
+	echo 'extension=$ORIGIN/../worldgen/worldgen.so' >> "$INSTALL_DIR/bin/php.ini"
+fi
 if [ "$DO_CLEANUP" == "yes" ]; then
 	write_out "INFO" "Cleaning up"
 	rm -r -f "$BUILD_DIR" >> "$DIR/install.log" 2>&1

@@ -2,7 +2,24 @@
 
 declare(strict_types=1);
 
-foreach(["chunkutils2", "chunklight", "fastnoise", "packetbatch", "nbt", "encoding", "libdeflate", "crypto", "pmmpthread", "leveldb"] as $name){
+$versions = ["chunkutils2" => "0.3.7", "chunklight" => "0.1.0", "fastnoise" => "0.2.0", "packetbatch" => "0.3.2", "nbt" => "0.1.1", "leveldb" => "0.5.0"];
+if((PHP_OS_FAMILY === "Linux" && PHP_VERSION_ID < 80600) || (PHP_OS_FAMILY === "Windows" && PHP_VERSION_ID >= 80500 && PHP_VERSION_ID < 80600)){
+	$versions["worldgen"] = "0.1.5";
+}
+foreach($versions as $name => $version){
+	if(phpversion($name) !== $version){
+		throw new RuntimeException("Expected $name $version, got " . (phpversion($name) ?: "missing"));
+	}
+}
+if(isset($versions["worldgen"])){
+	foreach(["overworld", "nether", "end"] as $dimension){
+		$chunk = erodia_worldgen_chunk($dimension, 12345, true, 0, 0);
+		if(!str_starts_with($chunk, "EWG1") || strlen($chunk) <= 4){
+			throw new RuntimeException("Invalid worldgen chunk for $dimension");
+		}
+	}
+}
+foreach([...array_keys($versions), "encoding", "libdeflate", "crypto", "pmmpthread"] as $name){
 	if(!extension_loaded($name)){
 		throw new RuntimeException("Missing extension: " . $name);
 	}
@@ -12,9 +29,6 @@ foreach(["chunklight_calculate", "chunklight_propagate", "fastnoise_simplex3d", 
 	if(!function_exists($name)){
 		throw new RuntimeException("Missing native function: " . $name);
 	}
-}
-if(version_compare((string) phpversion("packetbatch"), "0.3.2", "<")){
-	throw new RuntimeException("Expected packetbatch 0.3.2 or newer");
 }
 if(!class_exists(PacketBatchEncryptor::class, false) || !class_exists(PacketBatchDecryptor::class, false) || !class_exists(pmmp\encoding\ByteBufferWriter::class, false)){
 	throw new RuntimeException("Missing packet encryption or encoding classes");

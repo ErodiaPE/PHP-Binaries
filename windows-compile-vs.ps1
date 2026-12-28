@@ -21,8 +21,9 @@ $PHP_PMMPTHREAD_VER="6.3.1"
 $PHP_YAML_VER="a7a3b8680b8fbf0895fd63371a0ffc1305b1a5b8"
 $PHP_CHUNKUTILS2_VER="0.3.7"
 $PHP_CHUNKLIGHT_VER="0.1.0"
-$PHP_FASTNOISE_VER="de3af15f3967310d478061ffb2d4d50ef4032e89"
-$PHP_PACKETBATCH_VER="5aa37a3f215daaa917763a3cd02f9118eecf8c57"
+$PHP_FASTNOISE_VER="0.2.0"
+$PHP_PACKETBATCH_VER="0.3.2"
+$PHP_WORLDGEN_VER="0.1.5"
 $PHP_NBT_VER="0.1.1"
 $PHP_IGBINARY_VER="3.2.16"
 $PHP_LEVELDB_VER="0.5.0"
@@ -163,7 +164,7 @@ function php-version-id {
 
 $PREFERRED_PHP_VERSION_BASE=""
 switch ($env:PM_VERSION_MAJOR) {
-    5 { $PREFERRED_PHP_VERSION_BASE="8.2" }
+    5 { $PREFERRED_PHP_VERSION_BASE="8.5" }
     $null { pm-fatal-error "Please specify PocketMine-MP major version by setting the PM_VERSION_MAJOR environment variable" }
     default { pm-fatal-error "PocketMine-MP $PM_VERSION_MAJOR is not supported by this version of the build script" }
 }
@@ -705,6 +706,16 @@ append-file-utf8 "extension=php_chunklight.dll" $php_ini
 append-file-utf8 "extension=php_fastnoise.dll" $php_ini
 append-file-utf8 "extension=php_packetbatch.dll" $php_ini
 append-file-utf8 "extension=php_nbt.dll" $php_ini
+if ($PHP_VERSION_BASE -eq "8.5") {
+    $module = "worldgen-Windows-x64-PHP-8.5-TS-VS17-$PHP_WORLDGEN_VER.zip"
+    $archive = download-file "https://github.com/ErodiaPE/ext-worldgen/releases/download/$PHP_WORLDGEN_VER/$module" "worldgen"
+    if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne "52d44eefb148f27385724933ed61e9a53e64dec88b926ff53649782fdf3686f6") {
+        throw "Worldgen checksum mismatch"
+    }
+    Expand-Archive -LiteralPath $archive -DestinationPath "$outpath\bin\php\worldgen"
+    Move-Item -LiteralPath "$outpath\bin\php\worldgen\php_worldgen.dll" -Destination "$outpath\bin\php\ext"
+    append-file-utf8 "extension=php_worldgen.dll" $php_ini
+}
 append-file-utf8 "extension=php_igbinary.dll" $php_ini
 append-file-utf8 "extension=php_leveldb.dll" $php_ini
 append-file-utf8 "extension=php_crypto.dll" $php_ini

@@ -6,9 +6,13 @@
 - [PM5 default](https://github.com/ErodiaPE/PHP-Binaries/releases/tag/pm5-latest)
 - [PM5 PHP 8.2](https://github.com/ErodiaPE/PHP-Binaries/releases/tag/pm5-php-8.2-latest) (Deprecated)
 - [PM5 PHP 8.3](https://github.com/ErodiaPE/PHP-Binaries/releases/tag/pm5-php-8.3-latest) (Deprecated)
-- [PM5 PHP 8.4](https://github.com/ErodiaPE/PHP-Binaries/releases/tag/pm5-php-8.4-latest) (default for PM 5.0+)
-- [PM5 PHP 8.5](https://github.com/ErodiaPE/PHP-Binaries/releases/tag/pm5-php-8.5-latest)
+- [PM5 PHP 8.4](https://github.com/ErodiaPE/PHP-Binaries/releases/tag/pm5-php-8.4-latest)
+- [PM5 PHP 8.5](https://github.com/ErodiaPE/PHP-Binaries/releases/tag/pm5-php-8.5-latest) (PM5 default)
 - [PM5 PHP 8.6](https://github.com/ErodiaPE/PHP-Binaries/releases/tag/pm5-php-8.6-latest) (Experimental!)
+
+The recommended PHP 8.5 archives for Linux x86-64 (glibc) and Windows x64 load [worldgen 0.1.5](https://github.com/ErodiaPE/ext-worldgen/releases/tag/0.1.5) automatically. Extract the entire `bin` folder next to the ErodiaPE PHAR and keep the bundled `php.ini`. Run `bin/php7/bin/php --ri worldgen` or `bin\php\php.exe --ri worldgen` to check. Overworld, Nether and End work without Java. TerraformGenerator requires the [optional Java engine](https://github.com/ErodiaPE/ext-worldgen/blob/0.1.5/INSTALL.md).
+
+Linux x86-64 PHP 8.1–8.4 dynamic builds also include worldgen. Android, static builds, PHP 8.6 and other Windows versions have no matching module. See the bundled `worldgen/notices` for third-party terms.
 
 ### Legacy binaries, no longer updated
 - [PM4 PHP 8.0](https://github.com/axolotl-pm/PHP-Binaries/releases/tag/pm4-php-8.0-latest) (default for PM 4.0+)
@@ -19,7 +23,7 @@
 
 ## compile.sh
 
-Bash script used to compile PHP on MacOS and Linux platforms. Make sure you have ``make autoconf automake libtool m4 wget getconf gzip bzip2 bison g++ git cmake pkg-config re2c ca-certificates``.
+Bash script used to compile PHP on MacOS and Linux platforms. Make sure you have ``make autoconf automake libtool m4 wget getconf gzip bzip2 bison g++ git cmake pkg-config re2c ca-certificates unzip sha256sum``.
 
 ### Recommendations (Best performance & stability on a dedicated Linux server)
 
@@ -28,10 +32,7 @@ Prebuilt releases are compiled with generic `-march=x86-64 -mtune=skylake` so th
 Compiling **directly on your target Linux server without `-t`** enables `-march=native -mtune=native`, which additionally optimizes the PHP Zend VM, LevelDB (hardware SSE4.2 CRC32C + linearizable async writes), and our C++ extensions (`chunkutils2`, `chunklight`, `packetbatch`, `nbt`, `morton`, `encoding`) for your exact CPU (typically +5–15% CPU gain with zero stability risk; `fastnoise` keeps `-ffp-contract=off` so chunk generation stays bit-identical):
 
 ```bash
-# Recommended production build (PHP 8.4, native CPU flags, GD2, separated debug symbols)
-./compile.sh -j "$(nproc)" -g -P5 -D -z 8.4
-
-# Or PHP 8.5 (newest IR JIT + built-in OPcache):
+# Recommended production build (PHP 8.5, native CPU flags, GD2, separated debug symbols)
 ./compile.sh -j "$(nproc)" -g -P5 -D -z 8.5
 ```
 
@@ -138,6 +139,7 @@ This script doesn't accept parameters, but the following environment variables a
 | [chunkutils2](https://github.com/ErodiaPE/ext-chunkutils2) | `PalettedBlockArray` and `LightArray` (with palette compaction optimization & bounds fixes) | |
 | [chunklight](https://github.com/ErodiaPE/ext-chunklight) | Native C++ block & sky light calculation and live propagation | |
 | [fastnoise](https://github.com/ErodiaPE/ext-fastnoise) | Native C++ deterministic 3D simplex noise | |
+| [worldgen](https://github.com/ErodiaPE/ext-worldgen) | Bedrock terrain, structures and biomes | See platform support above |
 | [packetbatch](https://github.com/ErodiaPE/ext-packetbatch) | Native C++ outbound & inbound packet framing, libdeflate compression/decompression, and AES-256-CTR encryption/decryption | |
 | [nbt](https://github.com/ErodiaPE/ext-nbt) | Native C++ NBT encoder & decoder (`LittleEndian`, `Network`, `BigEndian`) | |
 | [xdebug](https://github.com/xdebug/xdebug/releases) | Debugging | Not needed for production |
